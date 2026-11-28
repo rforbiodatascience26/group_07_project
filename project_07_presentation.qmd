@@ -20,23 +20,33 @@ editor: visual
 
 ## Raw data
 
-**Data used:**
+::::: columns
+::: {.column width="50%"}
+**Data set:** TMB and immunotherapy (MSK, Nat Genet 2019)
 
-TMB and Immunotherapy from cBioPortal for cancer genomics
-
-by (MSK, Nat Genet 2019)
+From cBioPortal for cancer genomics
 
 [![](images/clipboard-3840736939.png){fig-align="left"}](https://www.cbioportal.org/datasets)
+:::
 
-3 files:
+::: {.column width="50%"}
+**3 files used**
 
-- Patient data
+- Patient data: 1661 patients, 6 columns (sex, survival, age group, drug type)
 
-- Sample data
+- Sample data: 1661 samples, 16 columns (cancer type, sites, panel)
 
-- Mutation data
+- Mutation data: 20 346 mutations, 120 columns, 468 genes
 
-1661 patients represented in data set
+**Why the data is "dirty"**
+
+- Survival status stored as "1:DECEASED" and "0:LIVING"
+
+- Patient and tumor identifiers merged in one barcode
+
+- Many empty columns in the mutation file
+:::
+:::::
 
 ## Data cleaning
 
@@ -364,15 +374,16 @@ patient_mutation_summary |>
 
 ## PCA
 
-::::: columns
-::: {.column width="50%"}
 ```{r}
+#| include: false
+
+library("tidyverse")
+library("here")
+
 load(here("data", "03_cancer_augment.RData"))
 
-mutation_matrix <- clinical_augment |>
-  select(starts_with("num_mut_"))
-
-pca_fit <- mutation_matrix |>
+pca_fit <- clinical_augment |>
+  select(starts_with("num_mut_")) |>
   prcomp(center = TRUE,
          scale. = TRUE)
 
@@ -380,7 +391,6 @@ pca_variance <- tibble(pc = seq_along(pca_fit$sdev),
                        variance = pca_fit$sdev^2) |>
   mutate(pct_variance = variance / sum(variance) * 100)
 
-# PCA scores
 pca_scores <- clinical_augment |>
   select(patient_id, cancer_type, status, total_mutations) |>
   bind_cols(as_tibble(pca_fit$x))
@@ -388,47 +398,65 @@ pca_scores <- clinical_augment |>
 pc1_label <- str_c("PC1 (", round(pca_variance$pct_variance[1], 1), "%)")
 pc2_label <- str_c("PC2 (", round(pca_variance$pct_variance[2], 1), "%)")
 
+pc2_subset <- pca_scores |>
+  filter(cancer_type %in% c("Melanoma", "Colorectal Cancer"))
+
+pc2_test <- wilcox.test(PC2 ~ cancer_type,
+                        data = pc2_subset)
+```
+
+::::: columns
+::: {.column width="24%"}
+**Question:** do the top mutated genes separate patients?
+
+- PC1/2 cover only 25.8% of the variance
+
+- No separation by survival status
+
+- Cancer types overlap, except melanoma and colorectal
+
+- PC2 is driven by KRAS, APC and TERT
+:::
+
+::: {.column width="40%"}
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6.5
+
 pca_scores |>
   ggplot(aes(x = PC1,
              y = PC2,
              color = cancer_type)) +
   geom_point(alpha = 0.6) +
   theme_bw() +
+  theme(legend.position = "bottom") +
   labs(x = pc1_label,
        y = pc2_label,
        color = "Cancer type",
-       title = "PCA of mutation counts in the top 20 genes")
+       title = "PCA of mutation counts, top 20 genes")
 ```
 :::
 
-::: {.column width="50%"}
+::: {.column width="36%"}
 ```{r}
-pca_scores |>
-  ggplot(aes(x = PC1,
-             y = PC2,
-             color = status)) +
-  geom_point(alpha = 0.6) +
-  theme_bw() +
-  labs(x = pc1_label,
-       y = pc2_label,
-       color = "Survival status",
-       title = "PCA of mutation counts in the top 20 genes")
-```
+#| echo: false
+#| fig-width: 7
+#| fig-height: 6.5
 
-```{r}
-# Box plot of PC2 in melanoma vs colorectal cancer
-
-pca_scores |>
-  filter(cancer_type %in% c("Melanoma", "Colorectal Cancer")) |>
+pc2_subset |>
   ggplot(aes(x = cancer_type,
              y = PC2,
              fill = cancer_type)) +
-  geom_boxplot(alpha=0.6) +
+  geom_boxplot(alpha = 0.6) +
   theme_bw() +
   theme(legend.position = "none") +
   labs(x = "Cancer type",
        y = "PC2",
-       title = "PC2 in melanoma vs colorectal cancer")
+       title = "PC2: melanoma vs colorectal",
+       subtitle = str_c("Wilcoxon test, p = ",
+                        format.pval(pc2_test$p.value,
+                                    digits = 3)))
 ```
 :::
 :::::
