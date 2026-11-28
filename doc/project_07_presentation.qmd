@@ -1,22 +1,33 @@
 ---
-title: "Project 07 presentation" 
-subtitle: 'Data from various cancer types' 
-authors: 
+title: "Project 07 presentation"
+subtitle: "Data from various cancer types"
+authors:
   - Arthur (s263500)
-  - Béatrice Maulaz Floriane (s261794) 
+  - Béatrice Maulaz Floriane (s261794)
   - Filipos (s263495)
-  - Luka Falk Jørgensen (s245750) 
-  - Nikolaj Krog (s245342) 
-format: 
-  revealjs: 
-    theme: solarized 
-    slide-number: true 
-    width: 1900 
+  - Luka Falk Jørgensen (s245750)
+  - Nikolaj Krog (s245342)
+format:
+  revealjs:
+    theme: solarized
+    slide-number: true
+    width: 1900
     height: 1000
     margin: 0.03
 
 editor: visual
 ---
+
+```{r}
+#| include: false
+
+library("tidyverse")
+library("here")
+library("patchwork")
+library("gt")
+
+load(here("data", "03_cancer_augment.RData"))
+```
 
 ## Raw data
 
@@ -63,7 +74,7 @@ From cBioPortal for cancer genomics
 ::: column
 ``` r
 # Factors
-patients_clean <- patients_clean |> 
+patients_clean <- patients_clean |>
               mutate(age_group = factor(age_group,
                                         levels = c("<30",
                                                   "31-50",
@@ -71,11 +82,11 @@ patients_clean <- patients_clean |>
                                                   "61-70",
                                                   ">71")))
 
-mutations_clean <- mutations_clean |> 
-                mutate(patient_id = str_sub(Tumor_Sample_Barcode, 
-                                            start = 1, 
-                                            end = 9)) |> 
-                mutate(tumor_barcode = str_sub(Tumor_Sample_Barcode, 
+mutations_clean <- mutations_clean |>
+                mutate(patient_id = str_sub(Tumor_Sample_Barcode,
+                                            start = 1,
+                                            end = 9)) |>
+                mutate(tumor_barcode = str_sub(Tumor_Sample_Barcode,
                                                       start = 11),
                        .keep = "unused") |> ...
 ```
@@ -98,38 +109,31 @@ mutation_augment <- mutations |>
 ::::: columns
 ::: {.column width="50%"}
 ```{r}
-#| messange: false 
-library(here)
-library(tidyverse)
-load(here('data','03_cancer_augment.RData'))
 ggplot(data = clinical_augment,
        mapping = aes(x = cancer_type,
                      y = total_mutations,
                      color = cancer_type)) +
   geom_jitter() +
-    theme_minimal() +
-  theme(
-    axis.text.x = element_text(angle = 35, hjust = 1),
-    panel.grid = element_blank()
-  ) +
-  labs(title = "Cancer type and number of mutations", 
-       subtitle = "The dots indicate how many mutations the individual patient has",
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 35,
+                                   hjust = 1),
+        panel.grid = element_blank()) +
+  labs(title = "Cancer type and number of mutations",
+       subtitle = "Each dot is the mutation count of one patient",
        x = "Cancer type",
        y = "Number of mutations") +
   theme(legend.position = "none")
-
 ```
 
 ```{r}
-clinical_augment |> 
-  group_by(cancer_type, sex) |> 
+clinical_augment |>
+  group_by(cancer_type, sex) |>
   ggplot(aes(x = cancer_type,
-             fill = sex))+
-  geom_bar(alpha = 0.7)+
-  theme_minimal()+
-  theme(axis.text.x = element_text(
-    angle = 45,
-    hjust = 1))+
+             fill = sex)) +
+  geom_bar(alpha = 0.7) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45,
+                                   hjust = 1)) +
   labs(x = "Cancer type",
        y = "Number of affected patients",
        fill = "Sex",
@@ -150,30 +154,31 @@ clinical_augment |>
 
 ```{r}
 #| fig-width: 9
-library(patchwork)
-p1 <- clinical_augment |> 
-        ggplot(aes(x = sex,
-                   fill = status))+
-        geom_bar(alpha = 0.5)+
-  labs(x= "",
+
+p1 <- clinical_augment |>
+  ggplot(aes(x = sex,
+             fill = status)) +
+  geom_bar(alpha = 0.5) +
+  labs(x = "",
        y = "Number of patients",
        fill = "Status",
-       title = "Profiles of the patients in the cancer study")+
+       title = "Profiles of the patients in the cancer study") +
   theme_minimal()
+
 p2 <- ggplot(data = clinical_augment,
-       mapping = aes(x = status,
-                     y = sex,
-                     colour = age_group))+
-  scale_size_area(max_size = 10)+
+             mapping = aes(x = status,
+                           y = sex,
+                           colour = age_group)) +
+  scale_size_area(max_size = 10) +
   geom_count(position = position_dodge(width = 0.75),
-             alpha = 0.5)+
+             alpha = 0.5) +
   labs(size = "Count",
        x = "Status",
        y = "",
-       colour = "Age")+
+       colour = "Age") +
   theme_minimal()
 
-p1+p2+ plot_layout(widths = c(1, 5))
+p1 + p2 + plot_layout(widths = c(1, 5))
 ```
 :::
 :::::
@@ -185,31 +190,24 @@ p1+p2+ plot_layout(widths = c(1, 5))
 - Skin Cancer, Non-Melanoma
 
 ```{r}
-library(here)
-library(tidyverse)
-load(here("data", "03_cancer_augment.RData"))
-
-
-clinical_augment |> 
-  group_by(cancer_type, sex) |> 
+clinical_augment |>
+  group_by(cancer_type, sex) |>
   summarise(number_of_patients = n(),
-  average_survival = mean(os_months, na.rm = TRUE),
-  alive = sum(status == 'LIVING', na.rm = TRUE),
-  survival_percent = alive / number_of_patients * 100,
-  .groups = 'drop') |> 
+            average_survival = mean(os_months, na.rm = TRUE),
+            alive = sum(status == "LIVING", na.rm = TRUE),
+            survival_percent = alive / number_of_patients * 100,
+            .groups = "drop") |>
   ggplot(mapping = aes(x = cancer_type,
                        y = survival_percent,
-                       fill = sex)) + 
-  geom_col(position = 'dodge')+
-  labs (title = 'Survival percentage for each cancer type',
-        x = 'Cancer type',
-        y = 'Survival percent (%)')+
-  theme_minimal()+
-  theme(axis.text.x = element_text(
-    angle = 20,
-    hjust = 0.75),
-    legend.position = 'bottom')
-
+                       fill = sex)) +
+  geom_col(position = "dodge") +
+  labs(title = "Survival percentage for each cancer type",
+       x = "Cancer type",
+       y = "Survival percent (%)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 20,
+                                   hjust = 0.75),
+        legend.position = "bottom")
 ```
 
 ------------------------------------------------------------------------
@@ -221,57 +219,46 @@ clinical_augment |>
 
 ::: {.column width="50%"}
 ```{r}
-survival_curve_test <- clinical_augment |> 
-  group_by(cancer_type,os_months) |> 
-  summarise(
-    deaths = sum(status == 'DECEASED'),
-    living = sum(status == 'LIVING'),
-    .groups = 'drop'
-  ) |> 
-  
-  arrange(cancer_type,os_months) |> 
-  
-  group_by(cancer_type) |> 
-  mutate(
-    at_risk = rev(cumsum(rev(deaths + living))),
-    survival = cumprod(1 - deaths/at_risk)
-  ) |> 
+survival_curve_test <- clinical_augment |>
+  group_by(cancer_type, os_months) |>
+  summarise(deaths = sum(status == "DECEASED"),
+            living = sum(status == "LIVING"),
+            .groups = "drop") |>
+  arrange(cancer_type, os_months) |>
+  group_by(cancer_type) |>
+  mutate(at_risk = rev(cumsum(rev(deaths + living))),
+         survival = cumprod(1 - deaths / at_risk)) |>
   ungroup()
 
-
-#survival curve for all the cancer types
+# Survival curve for all the cancer types
 g1 <- ggplot(data = survival_curve_test,
-             
              mapping = aes(x = os_months,
                            y = survival,
-                           color = cancer_type))+
-  geom_step()+
-  labs(title = 'Overall survival curve, by cancer type',
-       x = 'Overall survival (months)',
-       y = 'Survival probability',
-       color = 'Cancer types')+
-  theme(
-    plot.title = element_text(hjust = 0.5),
-    legend.position = 'bottom')+
-  guides(
-    color = guide_legend(
-      title.position ='top'))
+                           color = cancer_type)) +
+  geom_step() +
+  labs(title = "Overall survival curve, by cancer type",
+       x = "Overall survival (months)",
+       y = "Survival probability",
+       color = "Cancer types") +
+  theme(plot.title = element_text(hjust = 0.5),
+        legend.position = "bottom") +
+  guides(color = guide_legend(title.position = "top"))
 g1
 
-#survival curve for only 2 cancer types - the lowest and one of the higest survival rate
-g1 <- ggplot(data = survival_curve_test |> 
-             filter(cancer_type %in% c('Melanoma','Glioma')),
+# Survival curve for only 2 cancer types: the lowest and one of the highest
+# survival rates
+g1 <- ggplot(data = survival_curve_test |>
+               filter(cancer_type %in% c("Melanoma", "Glioma")),
              mapping = aes(x = os_months,
                            y = survival,
-                           color = cancer_type))+
-  geom_step()+
-  labs(title = 'Overall survival curve, by extrimaties',
-       x = 'Overall survival (months)',
-       y = 'Survival probability',
-       color = 'Cancer types')+
-  theme(
-    plot.title = element_text(hjust = 0.5),
-    legend.position = 'bottom')
+                           color = cancer_type)) +
+  geom_step() +
+  labs(title = "Overall survival curve, by extremities",
+       x = "Overall survival (months)",
+       y = "Survival probability",
+       color = "Cancer types") +
+  theme(plot.title = element_text(hjust = 0.5),
+        legend.position = "bottom")
 g1
 ```
 :::
@@ -291,17 +278,12 @@ Patient survival months, based on length of mutations
 ```{r}
 #| fig-height: 4
 
-library(tidyverse)
-library(here)
-load(here("data", "03_cancer_augment.RData"))
-
-
 clinical_mutation |>
-  arrange(chromosome) |> 
+  arrange(chromosome) |>
   ggplot(aes(x = chromosome,
-             fill = age_group))+
-  geom_bar(alpha = 0.5)+
-  theme_minimal()+
+             fill = age_group)) +
+  geom_bar(alpha = 0.5) +
+  theme_minimal() +
   labs(x = "Chromosome",
        y = "Number of mutations",
        fill = "Age group",
@@ -332,14 +314,10 @@ Possibly add more slides if we have a lot of plots we want to show off
 ::: {.column width="65%"}
 ```{r}
 #| echo: false
-#| message: false
 
-library(here)
-library(gt)
-
-readRDS(here("data", "summary_lm.rds")) |> 
-  gt(rowname_col = "cancer_type") |> 
-  tab_header(title = md("Statistical summaries of linear regression")) |> 
+readRDS(here("data", "summary_lm.rds")) |>
+  gt(rowname_col = "cancer_type") |>
+  tab_header(title = md("Statistical summaries of linear regression")) |>
   tab_options(table.align = "right")
 ```
 
@@ -347,27 +325,32 @@ readRDS(here("data", "summary_lm.rds")) |>
 #| fig-height: 3.5
 #| fig-align: right
 
-library(tidyverse)
-library(here)
-load(here("data", "03_cancer_augment.RData"))
+patient_mutation_summary <- clinical_mutation |>
+  select(patient_id,
+         length_mutation,
+         status,
+         total_mutations,
+         os_months,
+         cancer_type) |>
+  filter(status == "DECEASED") |>
+  group_by(patient_id,
+           os_months,
+           total_mutations,
+           cancer_type) |>
+  summarize(mean_length_mutation = mean(length_mutation),
+            max_length_mutation = max(length_mutation))
 
-patient_mutation_summary <- clinical_mutation |> 
-                              select(patient_id, length_mutation, status, total_mutations, os_months, cancer_type)|> 
-                              filter(status == "DECEASED") |> 
-                              group_by(patient_id, os_months, total_mutations, cancer_type) |> 
-                              summarize(mean_length_mutation = mean(length_mutation),
-                                        max_length_mutation = max(length_mutation))
-
-patient_mutation_summary |> 
-    filter(cancer_type == "Renal Cell Carcinoma") |> 
-    ggplot(aes(x = mean_length_mutation,
-               y = os_months))+
-    geom_point(alpha = 0.5)+
-    geom_smooth(method = "lm")+
-    labs(x = "Average length of mutation",
-         y = "Survival (months)",
-         title = "Survival as a function of average mutation length in patients with Renal Cell Carcinoma")+
-    theme(plot.title = element_text(size = 12))
+patient_mutation_summary |>
+  filter(cancer_type == "Renal Cell Carcinoma") |>
+  ggplot(aes(x = mean_length_mutation,
+             y = os_months)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm") +
+  labs(x = "Average length of mutation",
+       y = "Survival (months)",
+       title = str_c("Survival as a function of average mutation length ",
+                     "in patients with Renal Cell Carcinoma")) +
+  theme(plot.title = element_text(size = 12))
 ```
 :::
 :::::
@@ -376,11 +359,6 @@ patient_mutation_summary |>
 
 ```{r}
 #| include: false
-
-library("tidyverse")
-library("here")
-
-load(here("data", "03_cancer_augment.RData"))
 
 pca_fit <- clinical_augment |>
   select(starts_with("num_mut_")) |>
@@ -464,54 +442,49 @@ pc2_subset |>
 ## Heatmap
 
 ```{r}
-# Load the augmented data
-load(here("data", "03_cancer_augment.RData"))
-
 # Reshape to long format and calculate mutation percentage per cancer type
 heatmap_data <- clinical_augment |>
-  # Gather all 20 num_mut_* columns into two columns: 'gene' and 'mut_count'
-  pivot_longer(
-    cols = starts_with("num_mut_"),
-    names_to = "gene",
-    values_to = "mut_count"
-  ) |>
+  # Gather all 20 num_mut_* columns into two columns: "gene" and "mut_count"
+  pivot_longer(cols = starts_with("num_mut_"),
+               names_to = "gene",
+               values_to = "mut_count") |>
   # Clean up the gene names by removing the "num_mut_" prefix
   mutate(gene = str_remove(gene, "^num_mut_")) |>
   # Group by cancer type and gene
   group_by(cancer_type, gene) |>
-  # Calculate the % of samples in that cancer type that have at least 1 mutation
-  summarise(
-    n_samples = n(),
-    n_mutated = sum(mut_count > 0),
-    pct_mutated = (n_mutated / n_samples) * 100,
-    .groups = "drop"
-  )
+  # Calculate the % of samples in that cancer type with at least 1 mutation
+  summarise(n_samples = n(),
+            n_mutated = sum(mut_count > 0),
+            pct_mutated = (n_mutated / n_samples) * 100,
+            .groups = "drop")
 
 heatmap_data |>
   # Order genes so the most frequently mutated ones appear at the top
-  mutate(gene = fct_reorder(gene, pct_mutated, .fun = mean)) |>
-  ggplot(aes(x = cancer_type, y = gene, fill = pct_mutated)) +
+  mutate(gene = fct_reorder(gene,
+                            pct_mutated,
+                            .fun = mean)) |>
+  ggplot(aes(x = cancer_type,
+             y = gene,
+             fill = pct_mutated)) +
   # Draw the heatmap tiles with thin white borders
-  geom_tile(color = "white", linewidth = 0.4) +
+  geom_tile(color = "white",
+            linewidth = 0.4) +
   # Add exact percentage numbers inside the tiles
-  geom_text(aes(label = round(pct_mutated, 0)), size = 2.8, color = "black") +
+  geom_text(aes(label = round(pct_mutated, 0)),
+            size = 2.8,
+            color = "black") +
   # Use a clean color gradient from light to dark
-  scale_fill_gradient(
-    low = "#f7fbff",
-    high = "#08519c",
-    name = "Mutated\nSamples (%)"
-  ) +
-  labs(
-    title = "Mutation Frequency of Top 20 Driver Genes Across Cancer Types",
-    subtitle = "Values inside tiles indicate percentage (%) of samples with ≥1 mutation",
-    x = "Cancer Type",
-    y = "Driver Gene"
-  ) +
+  scale_fill_gradient(low = "#f7fbff",
+                      high = "#08519c",
+                      name = "Mutated\nSamples (%)") +
+  labs(title = "Mutation Frequency of Top 20 Driver Genes Across Cancer Types",
+       subtitle = "Tile value: % of samples with at least 1 mutation",
+       x = "Cancer Type",
+       y = "Driver Gene") +
   theme_minimal() +
-  theme(
-    axis.text.x = element_text(angle = 35, hjust = 1),
-    panel.grid = element_blank()
-  )
+  theme(axis.text.x = element_text(angle = 35,
+                                   hjust = 1),
+        panel.grid = element_blank())
 ```
 
 ## Discussion
@@ -526,61 +499,57 @@ Should be seeing discussion slide
 
 - Have we represented the data in the best possible way?
 
-- Are our results wierd in any way? how and why?
+- Are our results weird in any way? how and why?
 :::
 
 ::: {.column width="50%"}
 ```{r}
-#| messange: false 
-library(here)
-library(tidyverse)
-load(here('data','03_cancer_augment.RData'))
-patient_mutation_summary |> 
-    filter(cancer_type == "Renal Cell Carcinoma") |> 
-    ggplot(aes(x = mean_length_mutation,
-               y = os_months))+
-    geom_point(alpha = 0.5)+
-    geom_smooth(method = "lm")+
-    labs(x = "Average length of mutation",
-         y = "Survival (months)",
-         title = "Survival as a function of average mutation length in patients with Renal Cell Carcinoma")+
-    theme_minimal()+
-    theme(plot.title = element_text(size = 12))
+patient_mutation_summary |>
+  filter(cancer_type == "Renal Cell Carcinoma") |>
+  ggplot(aes(x = mean_length_mutation,
+             y = os_months)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm") +
+  labs(x = "Average length of mutation",
+       y = "Survival (months)",
+       title = str_c("Survival as a function of average mutation length ",
+                     "in patients with Renal Cell Carcinoma")) +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 12))
 ```
 
 ```{r}
-g1 <- ggplot(data = clinical_augment |> 
-      filter(cancer_type != 'Skin Cancer, Non-Melanoma'),
-       mapping = aes(x = cancer_type,
-                     y = total_mutations,
-                     color = cancer_type)) +
+g1 <- ggplot(data = clinical_augment |>
+               filter(cancer_type != "Skin Cancer, Non-Melanoma"),
+             mapping = aes(x = cancer_type,
+                           y = total_mutations,
+                           color = cancer_type)) +
   geom_jitter() +
-    theme_minimal() +
-  theme(
-    axis.text.x = element_text(angle = 35, hjust = 1),
-    panel.grid = element_blank()
-  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 35,
+                                   hjust = 1),
+        panel.grid = element_blank()) +
   labs(title = "Cancer type and number of mutations",
        x = "Cancer type",
        y = "Number of mutations") +
   theme(legend.position = "none")
 
-g2 <- clinical_augment |> 
-  filter(status == "DECEASED") |> 
+g2 <- clinical_augment |>
+  filter(status == "DECEASED") |>
   group_by(age_group, cancer_type) |>
-  summarise(average_survival_months = mean(os_months)) |> 
-  arrange(average_survival_months) |> 
+  summarise(average_survival_months = mean(os_months)) |>
+  arrange(average_survival_months) |>
   ggplot(aes(x = age_group,
              y = average_survival_months,
-             colour = cancer_type))+
-  geom_point(alpha = 0.7)+
-  theme_minimal()+
+             colour = cancer_type)) +
+  geom_point(alpha = 0.7) +
+  theme_minimal() +
   labs(x = "Age group",
        y = "Average survival (months)",
        colour = "Cancer type",
        title = "Average survival per cancer type")
 
-g1+g2
+g1 + g2
 ```
 :::
 :::::

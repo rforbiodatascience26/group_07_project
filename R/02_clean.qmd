@@ -83,7 +83,7 @@ patients_clean <- patients |>
                              sex = SEX,
                              os_months = OS_MONTHS,
                              os_status = OS_STATUS,
-                             age_group =  AGE_GROUP,
+                             age_group = AGE_GROUP,
                              drug_type = DRUG_TYPE) |> 
                      mutate(status = str_sub(os_status, 
                                       start = 3),
@@ -108,15 +108,14 @@ Looking at all the tumors linked to this patient in the mutations data set.
 
 ```{r}
 mutations |> 
-  filter(str_detect(Tumor_Sample_Barcode,"P-0024731"))
+  filter(str_detect(Tumor_Sample_Barcode, "P-0024731"))
 
 ```
 
 ```{r}
-patient_id <- 
-  patients|> 
-    select(PATIENT_ID) |> 
-    rename(id = PATIENT_ID)
+patient_id <- patients |>
+  select(PATIENT_ID) |>
+  rename(id = PATIENT_ID)
 ```
 
 Since there are more patients than tumor samples, we need to identify which patients do not have tumors, in order to eliminate them from the data set we want to work with in the end.
