@@ -22,7 +22,11 @@ library("quarto")
 
 ## Pipeline steps
 
+The function `render_step()` is defined in `99_proj_func.R`.
+
 ```{r}
+source(here("R", "99_proj_func.R"))
+
 pipeline_steps <- c("01_load",
                     "02_clean",
                     "03_augment",
@@ -40,13 +44,6 @@ dir.create(here("data"),
            showWarnings = FALSE)
 dir.create(here("results"),
            showWarnings = FALSE)
-
-render_step <- function(step_name) {
-  quarto_render(input = here("R", str_c(step_name, ".qmd")),
-                quiet = TRUE)
-  file.rename(from = here("R", str_c(step_name, ".html")),
-              to = here("results", str_c(step_name, ".html")))
-}
 
 walk(pipeline_steps,
      render_step)
