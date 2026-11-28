@@ -27,7 +27,7 @@ pipeline_steps <- c("01_load",
                     "02_clean",
                     "03_augment",
                     "04_describe",
-                    "05_analysis",
+                    "05_survival",
                     "06_PCA")
 ```
 
