@@ -5,6 +5,7 @@ format:
     embed-resources: true
 editor: visual
 ---
+## Aim
 The following code is the implementation of the augmentation steps of this project.
 
 ## Loading libraries and the data 
@@ -12,6 +13,7 @@ The following code is the implementation of the augmentation steps of this proje
 #| message: false
 library("tidyverse")
 library("here")
+library("gt")
 ```
 
 ```{r}
@@ -141,7 +143,8 @@ clinical_augment <- clinical_augment |>
 Checking that `number_mutations`and `total_mutations` are the same.
 ```{r}
 clinical_augment |> 
-  filter(number_mutations != total_mutations)
+  filter(number_mutations != total_mutations) |> 
+  gt()
 ```
 Removing redundant column.
 ```{r}
@@ -160,7 +163,8 @@ clinical_mutation <- mutation_augment |>
 Checking that `tumor_barcode`and `sample_barcode` are the same
 ```{r}
 clinical_mutation |> 
-  filter(tumor_barcode != sample_barcode)
+  filter(tumor_barcode != sample_barcode)|> 
+  gt()
 ```
 Removing redundant column.
 ```{r}
