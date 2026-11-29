@@ -12,7 +12,7 @@ format:
     theme: solarized
     slide-number: true
     width: 1900
-    height: 1000
+    height: 900
     margin: 0.03
     embed-resources: true
 editor: visual
@@ -223,7 +223,7 @@ clinical_augment |>
 
 ::: {.column width="50%"}
 ```{r}
-survival_curve_test <- clinical_augment |>
+survival_curve <- clinical_augment |>
   group_by(cancer_type, os_months) |>
   summarise(deaths = sum(status == "DECEASED"),
             living = sum(status == "LIVING"),
@@ -235,7 +235,7 @@ survival_curve_test <- clinical_augment |>
   ungroup()
 
 # Survival curve for all the cancer types
-g1 <- ggplot(data = survival_curve_test,
+g1 <- ggplot(data = survival_curve,
              mapping = aes(x = os_months,
                            y = survival,
                            color = cancer_type)) +
@@ -249,9 +249,8 @@ g1 <- ggplot(data = survival_curve_test,
   guides(color = guide_legend(title.position = "top"))
 g1
 
-# Survival curve for only 2 cancer types: the lowest and one of the highest
-# survival rates
-g1 <- ggplot(data = survival_curve_test |>
+# Survival curve for only 2 cancer types: the lowest and one of the highest rate
+g1 <- ggplot(data = survival_curve |>
                filter(cancer_type %in% c("Melanoma", "Glioma")),
              mapping = aes(x = os_months,
                            y = survival,
@@ -458,8 +457,6 @@ heatmap_data |>
 
 ::::: columns
 ::: {.column width="50%"}
-Should be seeing discussion slide
-
 -   What else could we have done?
 
     -   Shiny app, choose the cancer type and another cofactor, get a plot out of it
