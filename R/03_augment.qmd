@@ -5,6 +5,7 @@ format:
     embed-resources: true
 editor: visual
 ---
+## Aim
 The following code is the implementation of the augmentation steps of this project.
 
 ## Loading libraries and the data 

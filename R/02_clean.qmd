@@ -5,7 +5,7 @@ format:
     embed-resources: true
 editor: visual
 ---
-
+## Aim
 The following code is an implementation of the cleaning steps of the data for this project.
 
 ### Loading libraries and the data

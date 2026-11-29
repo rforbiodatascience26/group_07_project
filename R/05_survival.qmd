@@ -5,6 +5,7 @@ format:
     embed-resources: true
 editor: visual
 ---
+## Aim
 
 The aim of this analysis is to explore the survival rate of patients and how the characteristics of the mutations (variants, length) may affect survival.
 

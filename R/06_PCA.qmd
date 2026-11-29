@@ -1,6 +1,9 @@
 ---
-title: "09_pca"
-format: html
+title: "PCA of top 20 mutated genes"
+format:
+  html:
+    embed-resources: true
+editor: visual
 ---
 
 ## Aim
@@ -15,6 +18,7 @@ that are associated to particular types of cancer
 #| message: false
 library("tidyverse")
 library("here")
+library("gt")
 ```
 
 ```{r}
@@ -29,7 +33,7 @@ mutation_matrix <- clinical_augment |>
 ```
 
 We then scale all genes so that each one has the same weight, whatever its
-mutation frequency. It is a criticable approach, as we selected the top 20 genes
+mutation frequency. It is a questionable approach, as we selected the top 20 genes
 on their mutation frequency. But it also avoids genes very often mutated such as
 TP53 to take too much importance in the analysis
 
@@ -142,14 +146,13 @@ pca_loadings <- pca_fit$rotation |>
   mutate(gene = str_remove(gene, "num_mut_")) |>
   arrange(desc(abs(PC2)))
 
-pca_loadings
+pca_loadings |> 
+  gt()
 ```
 
 KRAS, TERT and APC are the genes driving PC2 most. It suggests that those genes
 have a role either in melanoma or colorrectal cancer .Plotting a heatmap would
 allow to verify those hypothesises
-<<<<<<< HEAD
-=======
 
 ## Heatmap of top 20 Driver Genes
 
@@ -212,4 +215,3 @@ Indeed, KRAS and APC mutations appear to be correlated with colorectal cancer,
 while TERT mutations seem correlated with melanoma. Even though the PCA is not 
 very informative, because mutations alone don't carry enough biological context,
 it allowed to draft hypothesises and confirm them with the heatmap.
->>>>>>> main

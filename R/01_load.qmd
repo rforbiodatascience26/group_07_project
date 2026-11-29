@@ -6,7 +6,7 @@ format:
 editor: visual
 ---
 
-## Aim of the file
+## Aim
 
 Read the raw data from \_raw/ and write them as tsv files in the data/ folder, which prepares them for the data cleaning step.
 

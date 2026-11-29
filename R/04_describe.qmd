@@ -5,7 +5,7 @@ format:
     embed-resources: true
 editor: visual
 ---
-
+## Aim
 The aim of the following code is to broadly describe the data before diving into a more specific analysis.
 
 ### Loading libraries and the data
