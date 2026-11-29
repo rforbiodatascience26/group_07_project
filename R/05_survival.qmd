@@ -5,6 +5,7 @@ format:
     embed-resources: true
 editor: visual
 ---
+
 ## Aim
 
 The aim of this analysis is to explore the survival rate of patients and how the characteristics of the mutations (variants, length) may affect survival.
@@ -94,7 +95,6 @@ clinical_augment |>
 
 ```
 
-
 The different survival rate for each cancer type, also depending on the sex.\
 
 This show that glioma has the lowest, and that melanoma has one of the highest survival rate.
@@ -103,7 +103,7 @@ Skin cancer, Non-melanoma has a survival rate of 100%, because there is only dat
 
 ```{r}
 #survival curve for all the cancer types
-survival_curve_test <- clinical_augment |> 
+survival_curve <- clinical_augment |> 
   group_by(cancer_type,os_months) |> 
   summarise(
     deaths = sum(status == 'DECEASED'),
@@ -122,7 +122,7 @@ survival_curve_test <- clinical_augment |>
 
 
 #survival_curve_test
-g1 <- ggplot(data = survival_curve_test,
+g1 <- ggplot(data = survival_curve,
              
              mapping = aes(x = os_months,
                            y = survival,
@@ -146,7 +146,7 @@ This is a survival probability curve over time for each cancer type. This curve 
 
 ```{r}
 #survival curve for only 2 cancer types - the lowest and one of the higest survival rate
-g1 <- ggplot(data = survival_curve_test |> 
+g1 <- ggplot(data = survival_curve |> 
              filter(cancer_type %in% c('Melanoma','Glioma')),
              mapping = aes(x = os_months,
                            y = survival,
