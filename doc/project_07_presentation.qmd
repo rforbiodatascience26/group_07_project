@@ -98,15 +98,39 @@ cancer_clean <- patients_clean |>
 
 ## Data wrangling
 
-**Mutation placement**
+::::: columns
+::: {.column width="42%"}
+-   Selected the top 20 genes by mutation frequency
+-   Added length_mutation to mutation_augment
+-   Pivoted top 20 counts and total_mutations into clinical_augment
+-   Joined clinical and mutation tables into clinical_mutation
+:::
 
-2 columns: "end_position" and "start_position" -\> length_mutation
-
+::: {.column width="58%"}
 ``` r
+# Mutation length & top-20 flag
 mutation_augment <- mutations |>
-  mutate(length_mutation = end_position - start_position,
+  mutate(length_mutation = end_position - start_position + 1,
          is_top_gene = hugo_symbol %in% top_genes)
+
+# Wide matrix of top 20 gene counts
+gene_matrix <- mutation_augment |>
+  filter(hugo_symbol %in% top_genes) |>
+  count(patient_id, tumor_barcode, hugo_symbol, name = "n_mut") |>
+  pivot_wider(names_from = hugo_symbol,
+              values_from = n_mut,
+              names_prefix = "num_mut_",
+              values_fill = 0)
+
+# Join onto clinical data & fill unmutated samples with 0
+clinical_augment <- clinical |>
+  left_join(gene_matrix,
+            by = c("patient_id" = "patient_id",
+                   "sample_barcode" = "tumor_barcode")) |>
+  mutate(across(starts_with("num_mut_"), ~ replace_na(.x, 0)))
 ```
+:::
+:::::
 
 ## Descriptive overview
 
@@ -407,51 +431,18 @@ pc2_subset |>
 
 ## Heatmap
 
-```{r}
-# Reshape to long format and calculate mutation percentage per cancer type
-heatmap_data <- clinical_augment |>
-  # Gather all 20 num_mut_* columns into two columns: "gene" and "mut_count"
-  pivot_longer(cols = starts_with("num_mut_"),
-               names_to = "gene",
-               values_to = "mut_count") |>
-  # Clean up the gene names by removing the "num_mut_" prefix
-  mutate(gene = str_remove(gene, "^num_mut_")) |>
-  # Group by cancer type and gene
-  group_by(cancer_type, gene) |>
-  # Calculate the % of samples in that cancer type with at least 1 mutation
-  summarise(n_samples = n(),
-            n_mutated = sum(mut_count > 0),
-            pct_mutated = (n_mutated / n_samples) * 100,
-            .groups = "drop")
+::::: columns
+::: {.column width="38%"}
+-   Percentage of patients in each cancer type with at least 1 mutation in the top 20 genes
+-   TP53 is shared across nearly all tumor types (51%–78%)
+-   APC (73%) and KRAS (52%) are high in Colorectal, while TERT (59%) and BRAF (36%) are high in Melanoma
+-   TERT is high in Glioma (74%) & Bladder (69%), PBRM1 in Renal (41%), and PIK3CA in Breast (34%)
+:::
 
-heatmap_data |>
-  # Order genes so the most frequently mutated ones appear at the top
-  mutate(gene = fct_reorder(gene,
-                            pct_mutated,
-                            .fun = mean)) |>
-  ggplot(aes(x = cancer_type,
-             y = gene,
-             fill = pct_mutated)) +
-  # Draw the heatmap tiles with thin white borders
-  geom_tile(color = "white",
-            linewidth = 0.4) +
-  # Add exact percentage numbers inside the tiles
-  geom_text(aes(label = round(pct_mutated, 0)),
-            size = 2.8,
-            color = "black") +
-  # Use a clean color gradient from light to dark
-  scale_fill_gradient(low = "#f7fbff",
-                      high = "#08519c",
-                      name = "Mutated\nSamples (%)") +
-  labs(title = "Mutation Frequency of Top 20 Driver Genes Across Cancer Types",
-       subtitle = "Tile value: % of samples with at least 1 mutation",
-       x = "Cancer Type",
-       y = "Driver Gene") +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 35,
-                                   hjust = 1),
-        panel.grid = element_blank())
-```
+::: {.column width="62%"}
+![](images/heatmap.png){width="100%"}
+:::
+:::::
 
 ## Discussion
 

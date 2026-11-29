@@ -8,9 +8,7 @@ editor: visual
 
 ## Aim
 
-Run a PCA on the number of mutations in the top 20 genes of each sample, to
-see whether cancer types or survival status form clusters, and identify genes 
-that are associated to particular types of cancer
+Run a PCA on the number of mutations in the top 20 genes of each sample, to see whether cancer types or survival status form clusters, and identify genes that are associated to particular types of cancer
 
 ## Loading libraries and the data
 
@@ -32,10 +30,7 @@ mutation_matrix <- clinical_augment |>
   select(starts_with("num_mut_"))
 ```
 
-We then scale all genes so that each one has the same weight, whatever its
-mutation frequency. It is a questionable approach, as we selected the top 20 genes
-on their mutation frequency. But it also avoids genes very often mutated such as
-TP53 to take too much importance in the analysis
+We then scale all genes so that each one has the same weight, whatever its mutation frequency. It is a questionable approach, as we selected the top 20 genes on their mutation frequency. But it also avoids genes very often mutated such as TP53 to take too much importance in the analysis
 
 ```{r}
 pca_fit <- mutation_matrix |>
@@ -100,13 +95,10 @@ pca_scores |>
        color = "Survival status",
        title = "PCA of mutation counts in the top 20 genes")
 ```
-The PCA clearly doesn't separate patients based on their survival status. As we
-could expect it, only the number of mutations per gene is not enough information
-to predict the severity of a cancer. 
 
-It doesn't clearly separate cancer types neither, especially the first component.
-But the second component seems to show a partial separation of melanoma and 
-colorectal cancer. Let's verify it with a box plot:
+The PCA clearly doesn't separate patients based on their survival status. As we could expect it, only the number of mutations per gene is not enough information to predict the severity of a cancer.
+
+It doesn't clearly separate cancer types neither, especially the first component. But the second component seems to show a partial separation of melanoma and colorectal cancer. Let's verify it with a box plot:
 
 ```{r}
 # Box plot of PC2 in melanoma vs colorectal cancer
@@ -133,9 +125,8 @@ pc2_subset |>
                         format.pval(pc2_test$p.value,
                                     digits = 3)))
 ```
-Indeed, melanoma have a greater PC2 value than colorectal cancer overall, and
-the extremely small p-value of our test confirms significance. We can then
-investigate the genes that drive PC2 most
+
+Indeed, melanoma have a greater PC2 value than colorectal cancer overall, and the extremely small p-value of our test confirms significance. We can then investigate the genes that drive PC2 most
 
 ## Genes driving PC2
 
@@ -150,9 +141,7 @@ pca_loadings |>
   gt()
 ```
 
-KRAS, TERT and APC are the genes driving PC2 most. It suggests that those genes
-have a role either in melanoma or colorrectal cancer .Plotting a heatmap would
-allow to verify those hypothesises
+KRAS, TERT and APC are the genes driving PC2 most. It suggests that those genes have a role either in melanoma or colorrectal cancer .Plotting a heatmap would allow to verify those hypothesises
 
 ## Heatmap of top 20 Driver Genes
 
@@ -178,9 +167,8 @@ heatmap_data <- clinical_augment |>
   )
 ```
 
-
 ```{r}
-heatmap_data |>
+p_heatmap <- heatmap_data |>
   # Order genes so the most frequently mutated ones appear at the top
   mutate(gene = fct_reorder(gene, pct_mutated, .fun = mean)) |>
   ggplot(aes(x = cancer_type, y = gene, fill = pct_mutated)) +
@@ -205,13 +193,19 @@ heatmap_data |>
     axis.text.x = element_text(angle = 35, hjust = 1),
     panel.grid = element_blank()
   )
-```
-On the heatmap, the x axis groups the patients by cancer types and on the y axis
-we get the 20 driver genes and the tiles essentially show us what percentage out
-of all the patients in that specific cancer type, have at least one mutation 
-in that specific gene.
 
-Indeed, KRAS and APC mutations appear to be correlated with colorectal cancer,
-while TERT mutations seem correlated with melanoma. Even though the PCA is not 
-very informative, because mutations alone don't carry enough biological context,
-it allowed to draft hypothesises and confirm them with the heatmap.
+# Display the plot in the report
+p_heatmap
+
+ggsave(
+  filename = here("doc", "images", "heatmap.png"),
+  plot = p_heatmap,
+  width = 10,
+  height = 6.5,
+  dpi = 300
+)
+```
+
+On the heatmap, the x axis groups the patients by cancer types and on the y axis we get the 20 driver genes and the tiles essentially show us what percentage out of all the patients in that specific cancer type, have at least one mutation in that specific gene.
+
+Indeed, KRAS and APC mutations appear to be correlated with colorectal cancer, while TERT mutations seem correlated with melanoma. Even though the PCA is not very informative, because mutations alone don't carry enough biological context, it allowed to draft hypothesises and confirm them with the heatmap.
