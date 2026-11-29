@@ -6,7 +6,7 @@ This project investigate cancer data, analyzing impact of mutations on survival 
 
 -   Arthur Buis (s263500, GitHub: ArthurBUIS)
 -   Béatrice Maulaz (s261794, GitHub: flo1708)
--   Filipos (s263495, GitHub: Filipzero)
+-   Filipos Michoykov (s263495, GitHub: Filipzero)
 -   Luka Falk Jørgensen (s245750, GitHub: LukaFalk02)
 -   Nikolaj Krog (s245342, GitHub: NikolajKrog)
 

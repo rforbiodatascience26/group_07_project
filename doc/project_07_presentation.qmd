@@ -4,7 +4,7 @@ subtitle: "Data from various cancer types"
 authors:
   - Arthur Buis (s263500)
   - Béatrice Floriane Maulaz (s261794)
-  - Filipos (s263495)
+  - Filipos Michoykov (s263495)
   - Luka Falk Jørgensen (s245750)
   - Nikolaj Krog (s245342)
 format:
