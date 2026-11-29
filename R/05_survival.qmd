@@ -6,7 +6,7 @@ format:
 editor: visual
 ---
 
-The aim of this analysis is to explore the survival rate of patients and how the characteristics of the mutations (variants, length, location with respect to chromosomes) may affect survival.
+The aim of this analysis is to explore the survival rate of patients and how the characteristics of the mutations (variants, length) may affect survival.
 
 #### Loading libraries and the data
 
@@ -36,11 +36,12 @@ g1 <- ggplot(data = clinical_augment,
   geom_boxplot()+
   labs(title = 'Survival for each cancer type',
        x = 'Time (Months)',
-       y = 'Cancer type')
+       y = 'Cancer type')+
+  theme_minimal()
 g1
 ```
 
-Here, we have constructed a col-plot of the survival chance for all cancer types, grouped by sex.
+Here,the survival chance for all cancer types is plotted, grouped by sex.
 
 ```{r}
 clinical_augment |> 
@@ -64,7 +65,7 @@ clinical_augment |>
 
 There is little to no notable difference between the survival of men or women when looking at all cancer types.
 
-We have now done the same col-plot but for each cancer type. This shows that the cancer with the lowest survival rate is glioma, followed by breast cancer.\
+The same was done for each each cancer type. This shows that the cancer with the lowest survival rate is glioma, followed by breast cancer.\
 The highest chance of survival is for Skin-cancer, non-melanoma (This is only for 1 patient who survived, so is not a good, representative sample size).\
 Disregarding the odd one, the type with the collectively highest survival percentage is melanoma.
 
@@ -130,6 +131,7 @@ g1 <- ggplot(data = survival_curve_test,
        x = 'Overall survival (months)',
        y = 'Survival probability',
        color = 'Cancer types')+
+  theme_minimal()+
   theme(
     plot.title = element_text(hjust = 0.5),
     legend.position = 'bottom')+
@@ -153,13 +155,14 @@ g1 <- ggplot(data = survival_curve_test |>
        x = 'Overall survival (months)',
        y = 'Survival probability',
        color = 'Cancer types')+
+  theme_minimal()+
   theme(
     plot.title = element_text(hjust = 0.5),
     legend.position = 'bottom')
 g1
 ```
 
-To look more closely on two quite different cancer types, in terms of survivability, we have shown glioma with one of the lowest survival percentages, and melanoma with one of the highest survival percentages.
+To look more closely on two quite different cancer types, in terms of survivability, the above plot illustrates survival in the case of glioma, which has one of the lowest survival percentages, and melanoma, which has one of the highest.
 
 Here it is more clear, that the type of cancer impacts survival quite a lot.
 
@@ -171,11 +174,7 @@ clinical_mutation |>
   mutate(cancer_type = fct_reorder(cancer_type, os_months)) |>
   ggplot(aes(x = os_months,
              y = cancer_type))+
-
-
-
-
-geom_boxplot()+
+  geom_boxplot()+
   labs(x = "Survival (months)",
        y = "",
        title = "Overal survival of deseased patients for various cancer types")+
@@ -183,6 +182,8 @@ geom_boxplot()+
 ```
 
 This plot shows the general survival of patients with different types of cancer. Highest median number of months is for renal cell carcinoma, though there is quite a large variation. Colorectal and breast cancer are at the bottom and show less variation in the number of months survived.
+
+Looking into the types of mutations and their effect on survival.
 
 ```{r}
 clinical_mutation |> 
@@ -249,7 +250,8 @@ clinical_augment |>
   group_by(status) |> 
   filter(cancer_type == "Renal Cell Carcinoma") |> 
   distinct(patient_id) |> 
-  count()
+  count() |> 
+  gt()
 ```
 
 There are 143 (54 + 89) patients who were diagnosed with Renal Cell Carcinoma, 54 of whom are included in the linear model fitting above.
