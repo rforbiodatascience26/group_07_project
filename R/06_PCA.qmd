@@ -41,8 +41,10 @@ pca_fit <- mutation_matrix |>
 ## Variance explained
 
 ```{r}
-pca_variance <- tibble(pc = seq_along(pca_fit$sdev),
-                       variance = pca_fit$sdev^2) |>
+pca_sdev <- pluck(pca_fit, "sdev")
+
+pca_variance <- tibble(pc = seq_along(pca_sdev),
+                       variance = pca_sdev^2) |>
   mutate(pct_variance = variance / sum(variance) * 100)
 
 pca_variance |>
@@ -60,10 +62,15 @@ pca_variance |>
 
 pca_scores <- clinical_augment |>
   select(patient_id, cancer_type, status, total_mutations) |>
-  bind_cols(as_tibble(pca_fit$x))
+  bind_cols(as_tibble(pluck(pca_fit, "x")))
 
-pc1_label <- str_c("PC1 (", round(pca_variance$pct_variance[1], 1), "%)")
-pc2_label <- str_c("PC2 (", round(pca_variance$pct_variance[2], 1), "%)")
+pc_labels <- pca_variance |>
+  slice_head(n = 2) |>
+  mutate(label = str_c("PC", pc, " (", round(pct_variance, 1), "%)")) |>
+  pull(label)
+
+pc1_label <- pluck(pc_labels, 1)
+pc2_label <- pluck(pc_labels, 2)
 ```
 
 ### Results colored by cancer type
@@ -122,7 +129,7 @@ pc2_subset |>
        y = "PC2",
        title = "PC2 in melanoma vs colorectal cancer",
        subtitle = str_c("Wilcoxon rank-sum test, p = ",
-                        format.pval(pc2_test$p.value,
+                        format.pval(pluck(pc2_test, "p.value"),
                                     digits = 3)))
 ```
 
@@ -131,7 +138,8 @@ Indeed, melanoma have a greater PC2 value than colorectal cancer overall, and th
 ## Genes driving PC2
 
 ```{r}
-pca_loadings <- pca_fit$rotation |>
+pca_loadings <- pca_fit |>
+  pluck("rotation") |>
   as_tibble(rownames = "gene") |>
   select(gene, PC2) |>
   mutate(gene = str_remove(gene, "num_mut_")) |>
