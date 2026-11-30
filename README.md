@@ -46,3 +46,8 @@ AI(Gemini, ChatGPT, Claude) was used in this project to:
 -   Heat map Visualization: Guidance on reshaping data, customization of ggplot2 (geom_tile).
 -   Troubleshooting for fixing GitHub problems
 -   Understanding how the Quarto slides are made and properly work
+
+### Presentation link
+
+Our presentation is available in the following url:
+https://raw.githack.com/rforbiodatascience26/group_07_project/main/doc/project_07_presentation.html
