@@ -444,14 +444,10 @@ pc2_subset |>
 :::
 :::::
 
-## Discussion
+## Results & discussion
 
 ::::: columns
 ::: {.column width="50%"}
--   What else could we have done?
-
-    -   Shiny app, choose the cancer type and another cofactor, get a plot out of it
-
 -   Have we represented the data in the best possible way?
 
 -   Are our results weird in any way? how and why?
@@ -506,5 +502,23 @@ g2 <- clinical_augment |>
 
 g1 + g2
 ```
+:::
+:::::
+
+## Further working
+
+::::: columns
+::: {.column width="50%"}
+-   What else could we have done?
+
+    -   Shiny app, choose the cancer type and another cofactor, get a plot out of it
+
+-   Different focus
+
+    -   Treatment type
+:::
+
+::: {.column width="50%"}
+![](images/clipboard-3394491963.png)
 :::
 :::::
