@@ -144,6 +144,7 @@ Checking that `number_mutations`and `total_mutations` are the same.
 ```{r}
 clinical_augment |> 
   filter(number_mutations != total_mutations) |> 
+  count() |> 
   gt()
 ```
 Removing redundant column.
@@ -163,7 +164,8 @@ clinical_mutation <- mutation_augment |>
 Checking that `tumor_barcode`and `sample_barcode` are the same
 ```{r}
 clinical_mutation |> 
-  filter(tumor_barcode != sample_barcode)|> 
+  filter(tumor_barcode != sample_barcode)|>
+  count() |> 
   gt()
 ```
 Removing redundant column.
