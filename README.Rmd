@@ -51,4 +51,4 @@ AI(Gemini, ChatGPT, Claude) was used in this project to:
 ### Presentation link
 Our presentation is available in the following url:
 
-https://raw.githack.com/rforbiodatascience26/group_07_project/main/doc/project_07_presentation.html
+https://raw.githack.com/rforbiodatascience26/group_07_project/main/doc/presentation.html
