@@ -37,7 +37,7 @@ This R project uses the following packages: - tidyverse - here - patchwork - bro
 AI(Gemini, ChatGPT) was used in this project to:
 
 -   help troubleshooting and understanding why implementation did not do what was expected
--   Survival curve; help with how to implement different elements to ensure the curve is correctly constructed.
+-   Survival curve; help how to implement different elements to ensure the curve is correctly constructed.
 -   Heat map Visualization: Guidance on reshaping data, customization of ggplot2 (geom_tile).
 -   Troubleshooting for fixing GitHub problems
 -   Understanding how the Quarto slides are made and properly work
