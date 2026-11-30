@@ -30,11 +30,16 @@ After cloning the repository, the raw data needs to be downloaded in order to ru
 
 ### Necessary packages
 
-This R project uses the following packages: - tidyverse - here - patchwork - broom
+This R project uses the following packages: 
+
+- tidyverse 
+- here 
+- patchwork 
+- broom
 
 ### Use of AI
 
-AI(Gemini, ChatGPT) was used in this project to:
+AI(Gemini, ChatGPT, Claude) was used in this project to:
 
 -   help troubleshooting and understanding why implementation did not do what was expected
 -   Survival curve; help how to implement different elements to ensure the curve is correctly constructed.

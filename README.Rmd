@@ -34,7 +34,8 @@ After cloning the repository, the raw data needs to be downloaded in order to ru
 ### Necessary packages
 
 This R project uses the following packages:
--  tidyverse
+
+- tidyverse
 - here
 - patchwork
 - broom
