@@ -202,9 +202,6 @@ p_heatmap <- heatmap_data |>
     panel.grid = element_blank()
   )
 
-# Display the plot in the report
-p_heatmap
-
 ggsave(
   filename = here("doc", "images", "heatmap.png"),
   plot = p_heatmap,
@@ -212,6 +209,7 @@ ggsave(
   height = 6.5,
   dpi = 300
 )
+knitr::include_graphics(here("doc", "images", "heatmap.png"))
 ```
 
 On the heatmap, the x axis groups the patients by cancer types and on the y axis we get the 20 driver genes and the tiles essentially show us what percentage out of all the patients in that specific cancer type, have at least one mutation in that specific gene.

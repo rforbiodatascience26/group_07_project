@@ -7,11 +7,11 @@ This project investigate cancer data, analyzing impact of mutations on survival 
 
 ### Project contributors
 
-- Luka Falk Jørgensen (s245750, GitHub: LukaFalk02)
-- Nikolaj Krog (s245342, GitHub: NikolajKrog)
-- Béatrice Maulaz (s261794, GitHub: flo1708)
-- Arthur Buis (s263500, GitHub: ArthurBUIS)
-- Filipos Michoykov (s263495, GitHub: Filipzero)
+-   Arthur Buis (s263500, GitHub: ArthurBUIS)
+-   Béatrice Maulaz (s261794, GitHub: flo1708)
+-   Filipos (s263495, GitHub: Filipzero)
+-   Luka Falk Jørgensen (s245750, GitHub: LukaFalk02)
+-   Nikolaj Krog (s245342, GitHub: NikolajKrog)
 
 ### Cloning the repository
 The repository can be found by following this link:
@@ -41,7 +41,14 @@ This R project uses the following packages:
 - broom
 
 ### Use of AI
-AI(Gemini, ...) was used in this project to:
+AI(Gemini, ChatGPT, Claude) was used in this project to:
 
-- help troubleshooting and understanding why implementation did not do what was expected
-- 
+-   help troubleshooting and understanding why implementation did not do what was expected
+-   Survival curve; help with how to implement different elements to ensure the curve is correctly constructed.
+-   Troubleshooting for fixing GitHub problems
+-   Understanding how the Quarto slides are made and properly work
+
+### Presentation link
+Our presentation is available in the following url:
+
+https://raw.githack.com/rforbiodatascience26/group_07_project/main/doc/project_07_presentation.html
