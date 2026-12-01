@@ -8,7 +8,7 @@ survival and the prevalence of certain mutated genes.
 
 - Arthur Buis (s263500, GitHub: ArthurBUIS)
 - Béatrice Maulaz (s261794, GitHub: flo1708)
-- Filipos (s263495, GitHub: Filipzero)
+- Filipos Michoykov (s263495, GitHub: Filipzero)
 - Luka Falk Jørgensen (s245750, GitHub: LukaFalk02)
 - Nikolaj Krog (s245342, GitHub: NikolajKrog)
 
@@ -50,6 +50,8 @@ AI(Gemini, ChatGPT, Claude) was used in this project to:
   what was expected
 - Survival curve; help with how to implement different elements to
   ensure the curve is correctly constructed.
+- Heat map Visualization: Guidance on reshaping data,
+  customization of ggplot2 (geom_tile).
 - Troubleshooting for fixing GitHub problems
 - Understanding how the Quarto slides are made and properly work
 
